@@ -1,20 +1,29 @@
 <!-- boilerplate -->
 
-<img src="docs/logo.svg" width="96" alt="">
+<div align="center">
 
-<!-- /boilerplate -->
+<img src="docs/logo.svg" width="112" alt="">
 
-# Browser Extension Boilerplate
+<h1>Effect Extension</h1>
 
-<!-- boilerplate -->
+<p><strong>A browser extension boilerplate that is built for coding agents and type-safe end to end.</strong><br>It tells your agent how to work and checks what it writes.</p>
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/vblazenka/create-effect-extension/ci.yml?branch=main&label=CI&logo=github)](https://github.com/vblazenka/create-effect-extension/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/badge/npm-create--effect--extension-2563eb?logo=npm)](https://www.npmjs.com/package/create-effect-extension)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2563eb)](LICENSE)
 
-A browser extension boilerplate that is built for coding agents and type-safe end to end. It tells your agent how to work and checks what it writes.
+</div>
+
+```sh
+pnpm create effect-extension
+```
 
 It uses [Extension.js](https://extension.js.org), [Effect](https://effect.website), React and strict TypeScript. One project builds for Chrome, Edge, Firefox and Safari.
 
-<img src="docs/popup.png" width="312" alt="The example popup, with a switch for the banner, a visit count with a Reset button, and an Options button">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/example-dark.png">
+  <img src="docs/example-light.png" alt="The example extension on example.com: a blue banner in the corner of the page, and the popup with a switch for the banner, a visit count and an Options button">
+</picture>
 
 The example extension shows a banner on `example.com`. The popup turns it on and off and shows a visit count, and the options page changes the text.
 
@@ -30,11 +39,7 @@ The example extension shows a banner on `example.com`. The popup turns it on and
 
 ## Start an extension
 
-```sh
-pnpm create effect-extension
-```
-
-It asks for a folder, a name and which browsers you want, then writes a new project that is set up for those. At the end it prints the commands that install and run the extension. The rest of this page applies inside that folder.
+`pnpm create effect-extension` asks for a folder, a name and which browsers you want, then writes a new project that is set up for those. At the end it prints the commands that install and run the extension. The rest of this page applies inside that folder.
 
 To skip the questions, answer them on the command line:
 

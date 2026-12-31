@@ -3,7 +3,7 @@ export default {
   browser: {
     // Safari ships the extension inside an app. This ID cannot change once you publish.
     // It has to end in the name from the manifest, with hyphens for spaces.
-    safari: { bundleId: "com.example.Browser-Extension-Boilerplate" },
+    safari: { bundleId: "com.example.Effect-Extension" },
   },
   commands: {
     dev: {

@@ -12,7 +12,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/vblazenka/extensions-boilerplate-effect.git",
+    "url": "git+https://github.com/vblazenka/create-effect-extension.git",
     "directory": "create"
   },
   "bin": {

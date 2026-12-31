@@ -1,6 +1,6 @@
 # Contributing
 
-For a larger change, please [open an issue](https://github.com/vblazenka/extensions-boilerplate-effect/issues) first so we can agree on the approach.
+For a larger change, please [open an issue](https://github.com/vblazenka/create-effect-extension/issues) first so we can agree on the approach.
 
 ## Making a change
 

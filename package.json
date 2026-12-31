@@ -1,12 +1,12 @@
 {
-  "name": "extensions-boilerplate-effect",
+  "name": "effect-extension",
   "version": "0.0.1",
   "private": true,
   "description": "Browser extension boilerplate with Extension.js, Effect, React and Oxc tooling.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/vblazenka/extensions-boilerplate-effect.git"
+    "url": "git+https://github.com/vblazenka/create-effect-extension.git"
   },
   "type": "module",
   "scripts": {

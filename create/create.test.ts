@@ -80,7 +80,8 @@ describe("create-effect-extension", () => {
     const read = create();
     assert.match(read("README.md"), /^# My Tool\n/);
 
-    for (const file of ["README.md", "AGENTS.md"]) assert.notMatch(read(file), /boilerplate/i);
+    for (const file of ["README.md", "AGENTS.md"])
+      assert.notMatch(read(file), /boilerplate|effect extension/i);
 
     assert.include(read("LICENSE-boilerplate"), "MIT License");
     assert.include(read(".gitignore"), "node_modules");

@@ -1,4 +1,4 @@
-# Browser Extension Boilerplate
+# Effect Extension
 
 Read `README.md` before adding a background call, a stored value or a browser event listener. "How to add things" gives the steps and what breaks when one is missed.
 

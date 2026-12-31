@@ -155,9 +155,12 @@ export const createProject = (/** @type {string} */ target, /** @type {Answers} 
     );
   }
 
-  for (const file of ["README.md", "AGENTS.md"]) {
-    edit(join(target, file), (text) => replace(withoutBoilerplate(text), /^# .*/, `# ${name}`));
-  }
+  // The title in the README is part of the boilerplate's own header.
+  edit(join(target, "README.md"), (text) => `# ${name}\n\n${withoutBoilerplate(text)}`);
+
+  edit(join(target, "AGENTS.md"), (text) =>
+    replace(withoutBoilerplate(text), /^# .*/, `# ${name}`),
+  );
 
   // The template's license covers the template. What to use for the extension is up to its author.
   renameSync(join(target, "LICENSE"), join(target, "LICENSE-boilerplate"));
