@@ -3,6 +3,11 @@
   "version": "0.0.1",
   "private": true,
   "description": "Chrome extension boilerplate with Extension.js, Effect, React and Oxc tooling.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vblazenka/extensions-boilerplate-effect.git"
+  },
   "type": "module",
   "scripts": {
     "dev": "extension dev",
