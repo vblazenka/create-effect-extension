@@ -1,6 +1,6 @@
 {
   "name": "create-effect-extension",
-  "version": "0.1.0",
+  "version": "1.0.0-beta.1",
   "description": "Start a browser extension with Extension.js, Effect, React and Oxc.",
   "keywords": [
     "browser-extension",

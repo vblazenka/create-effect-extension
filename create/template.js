@@ -12,7 +12,8 @@ const renamed = new Map([
 ]);
 
 /** Files that are about this repository and not about the extension someone starts from it. */
-const isTemplateFile = (/** @type {string} */ file) => !/^(create|docs|\.github)\//.test(file);
+const isTemplateFile = (/** @type {string} */ file) =>
+  !/^((create|docs|\.github)\/|(CHANGELOG|CONTRIBUTING)\.md$)/.test(file);
 
 const trackedFiles = () =>
   execFileSync("git", ["ls-files", "-z"], { cwd: repository, encoding: "utf8" })

@@ -84,8 +84,10 @@ describe("create-effect-extension", () => {
 
     assert.include(read("LICENSE-boilerplate"), "MIT License");
     assert.include(read(".gitignore"), "node_modules");
-    assert.isFalse(existsSync(join(folder, "my-tool", "create")));
-    assert.isFalse(existsSync(join(folder, "my-tool", "docs")));
+
+    for (const path of ["create", "docs", ".github", "CHANGELOG.md", "CONTRIBUTING.md"]) {
+      assert.isFalse(existsSync(join(folder, "my-tool", path)), path);
+    }
   });
 
   it.each(["chrome", "edge", "firefox", "safari", "chrome,edge,firefox,safari"])(

@@ -133,7 +133,7 @@ Versions are exact on purpose. Update these together:
 
 ## Contributing
 
-Bug reports and pull requests are welcome. For a larger change, please [open an issue](https://github.com/vblazenka/extensions-boilerplate-effect/issues) first so we can agree on the approach. Run `pnpm check` before you open a pull request. The command that starts a new extension is in `create`; it copies this repository, minus the parts between `boilerplate` comments in the Markdown files.
+Bug reports and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to work on this repository and how to release it, and [CHANGELOG.md](CHANGELOG.md) lists what changed.
 
 ## License
 

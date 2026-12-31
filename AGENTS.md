@@ -17,6 +17,8 @@ A change is done when `pnpm check` passes. Fix lint findings in the code they po
 
 `create` starts a new extension from this repository. It edits copies of `package.json`, `src/manifest.json`, `extension.config.js`, `README.md` and `AGENTS.md`, so check `create/project.js` when you change one of those.
 
+When people who start an extension would notice a change, add a line to `CHANGELOG.md` under `Unreleased`. To make a release, follow `CONTRIBUTING.md`.
+
 <!-- /boilerplate -->
 
 ## Trying it in a browser
