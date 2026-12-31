@@ -1,8 +1,10 @@
-# Chrome Extension Boilerplate
+# Browser Extension Boilerplate
+
+<!-- boilerplate -->
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A starting point for Chrome extensions, built with [Extension.js](https://extension.js.org), [Effect](https://effect.website), React and strict TypeScript.
+A starting point for browser extensions, built with [Extension.js](https://extension.js.org), [Effect](https://effect.website), React and strict TypeScript. One project builds for Chrome, Edge, Firefox and Safari.
 
 <img src="docs/popup.png" width="312" alt="The example popup, with a switch for the banner, a visit count with a Reset button, and an Options button">
 
@@ -16,6 +18,17 @@ The example extension shows a banner on `example.com`. The popup turns it on and
 - **Strict linting.** Oxlint runs with type information, the anti-slop rules and Effect's own rules. Oxfmt does the formatting.
 - **Fast tests** that run against an in-memory `chrome`, without a browser.
 
+## Start an extension
+
+```sh
+git clone https://github.com/vblazenka/extensions-boilerplate-effect.git
+node extensions-boilerplate-effect/create/index.js my-extension
+```
+
+It asks for a name and which browsers you want, then writes a new project to `my-extension` that is set up for those. Run it with `--help` to see how to answer on the command line instead. The rest of this page applies inside that folder.
+
+<!-- /boilerplate -->
+
 ## Requirements
 
 - [Node.js](https://nodejs.org) 22.12 or newer
@@ -24,14 +37,14 @@ The example extension shows a banner on `example.com`. The popup turns it on and
 ## Quick start
 
 ```sh
-git clone https://github.com/vblazenka/extensions-boilerplate-effect.git my-extension
-cd my-extension
 pnpm install
-pnpm exec extension install chromium   # once per machine
+pnpm exec extension install chromium   # once per machine, or firefox
 pnpm dev
 ```
 
-`pnpm dev` opens a separate browser with the extension loaded and reloads it when you save. To use a Chromium browser you already have, skip the `extension install` line and set `CHROMIUM_BINARY` to the path of its binary.
+`pnpm dev` opens a separate browser with the extension loaded and reloads it when you save. To use a browser you already have, skip the `extension install` line and set `CHROMIUM_BINARY` or `FIREFOX_BINARY` to the path of its binary.
+
+Any program on your computer can control that browser while it runs, so sign in only with test accounts.
 
 Extension.js collects anonymous usage data. To turn that off, run `pnpm exec extension telemetry disable`.
 
@@ -40,8 +53,8 @@ Extension.js collects anonymous usage data. To turn that off, run `pnpm exec ext
 | Command          | What it does                                          |
 | ---------------- | ----------------------------------------------------- |
 | `pnpm dev`       | Runs the extension and reloads on save                |
-| `pnpm build`     | Writes a production build to `dist/chrome`            |
-| `pnpm zip`       | Builds and writes a ZIP file for the Chrome Web Store |
+| `pnpm build`     | Writes a production build per browser to `dist`       |
+| `pnpm zip`       | Builds and writes a ZIP file per store                |
 | `pnpm preview`   | Opens the production build in a browser               |
 | `pnpm check`     | Builds, then checks formatting, lint, types and tests |
 | `pnpm test`      | Runs the tests                                        |
@@ -49,20 +62,37 @@ Extension.js collects anonymous usage data. To turn that off, run `pnpm exec ext
 | `pnpm format`    | Formats everything                                    |
 | `pnpm typecheck` | Checks types                                          |
 
-## Make it your own
+With more than one browser, `package.json` also has a `dev` script for each of the others, such as `pnpm dev:firefox`.
 
-1. Start a new history: delete the `.git` folder and run `git init`.
-2. Change the names: `name`, `description` and `repository` in `package.json`, `name`, `description` and `default_title` in `src/manifest.json`, the heading in `src/popup/popup.tsx`, and the title in `AGENTS.md`.
-3. Replace the icons in `src/images`.
-4. Set `content_scripts.matches` and `permissions` in `src/manifest.json`, and `startingUrl` in `extension.config.js`.
-5. Replace the example: `src/background/visits.ts`, `src/content/banner.ts`, the fields in `src/shared/settings.ts`, and their tests.
-6. Replace this README. Keep the MIT notice in `LICENSE` with the code you reuse.
+## Browsers
+
+| Browser      | Needs                        | Good to know                                                                    |
+| ------------ | ---------------------------- | ------------------------------------------------------------------------------- |
+| Chrome, Edge | Version 140                  | The background is a service worker that stops when idle                         |
+| Firefox      | Version 142 and an add-on ID | Content scripts can read `storage.local`, because Firefox has no way to stop it |
+| Safari       | macOS, Xcode and a bundle ID | `pnpm build:safari` makes an app that holds the extension                       |
+
+<!-- boilerplate -->
+
+The example was run in Chrome 159 and Firefox 162. The Edge and Safari builds succeed, but nobody has run them in those browsers yet.
+
+<!-- /boilerplate -->
+
+The add-on ID is in `src/manifest.json` and the bundle ID in `extension.config.js`. Neither can change once you publish. The Safari build fails unless the bundle ID ends in the extension's name, with hyphens for spaces.
+
+The code calls `chrome.*`, which all of them support. When a manifest key has to differ, [prefix it with the browser](https://extension.js.org/docs/features/browser-specific-fields), such as `firefox:permissions`.
+
+## Replace the example
+
+1. Replace the icons in `src/images`, and the `description` in `src/manifest.json`.
+2. Set `content_scripts.matches` and `permissions` in `src/manifest.json`, and `startingUrl` in `extension.config.js`. Match as few sites as you can: every matched site gets the access described below.
+3. Replace `src/background/visits.ts`, `src/content/banner.ts`, the fields in `src/shared/settings.ts`, and their tests.
 
 ## Layout
 
 | Path             | What is in it                                                                  |
 | ---------------- | ------------------------------------------------------------------------------ |
-| `src/background` | Service worker: the handlers for background calls                              |
+| `src/background` | Background script: the handlers for calls from the other parts                 |
 | `src/content`    | Content script. Plain DOM, without React. Effect already makes it about 190 KB |
 | `src/popup`      | Popup page                                                                     |
 | `src/options`    | Options page                                                                   |
@@ -74,15 +104,16 @@ Extension.js collects anonymous usage data. To turn that off, run `pnpm exec ext
 
 **A background call.** Add an `Rpc.make` to `src/shared/rpc/contract.ts`, then its handler to `src/background/handlers.ts`. A missing handler is a type error.
 
-Content scripts can only make the calls listed in `contentScriptRpcs`. They run inside web pages, so add a call there only if you would let a hostile page make it.
+Content scripts can only make the calls listed in `contentScriptRpcs`. They run inside web pages, so add a call there only if you would let a hostile page make it, as often as it likes. The page can also see what you add to it, so show private data in the popup or options page instead.
 
 **A stored value.** Use `makeStoredValue` with an area, a key, a schema and an initial value, as in `src/shared/settings.ts`.
 
 - Put it in `local` unless a content script has to read it. Content scripts can read and change everything in `sync`, so keep secrets out of it.
+- Keep secrets out of `local` too if you build for Firefox, or make sure your content script runs only on sites you trust.
 - Write it only in the background, behind a call. Two pages that write the same value can undo each other's changes.
 - When you add a field to a schema that is already in use, give it a default with `Schema.withDecodingDefaultKey`, or older stored values stop decoding.
 
-**A Chrome event listener.** Add it at the top level of `src/background/index.ts`, before any Effect runs. Chrome only wakes the service worker for listeners added while the script loads.
+**A browser event listener.** Add it at the top level of `src/background/index.ts`, before any Effect runs. Browsers only wake the background for listeners added while the script loads.
 
 ## Lint rules
 
@@ -98,12 +129,16 @@ Versions are exact on purpose. Update these together:
 - `oxlint`, `@oxlint/plugins`, `oxlint-tsgolint`, `typescript` and `@effect/tsgo`. Each `@effect/tsgo` release supports specific versions of the others and lists them in its README.
 - `effect`, `@effect/atom-react` and `@effect/vitest`. The RPC and atom modules are marked unstable, so a minor release can break them.
 
+<!-- boilerplate -->
+
 ## Contributing
 
-Bug reports and pull requests are welcome. For a larger change, please [open an issue](https://github.com/vblazenka/extensions-boilerplate-effect/issues) first so we can agree on the approach. Run `pnpm check` before you open a pull request.
+Bug reports and pull requests are welcome. For a larger change, please [open an issue](https://github.com/vblazenka/extensions-boilerplate-effect/issues) first so we can agree on the approach. Run `pnpm check` before you open a pull request. The command that starts a new extension is in `create`; it copies this repository, minus the parts between `boilerplate` comments in the Markdown files.
 
 ## License
 
 [MIT](LICENSE) © Vedran Blazenka
 
 The rules in `tools/oxlint/anti-slop` come from [dmmulroy/anti-slop](https://github.com/dmmulroy/anti-slop), also under the [MIT license](tools/oxlint/anti-slop/LICENSE).
+
+<!-- /boilerplate -->

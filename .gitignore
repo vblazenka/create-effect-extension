@@ -1,5 +1,6 @@
 node_modules
 dist
+create/template
 coverage
 .extension-js
 .DS_Store

@@ -1,6 +1,6 @@
-# Chrome Extension Boilerplate
+# Browser Extension Boilerplate
 
-Read `README.md` before adding a background call, a stored value or a Chrome event listener. "How to add things" gives the steps and what breaks when one is missed.
+Read `README.md` before adding a background call, a stored value or a browser event listener. "How to add things" gives the steps and what breaks when one is missed.
 
 ## Docs to read first
 
@@ -13,6 +13,12 @@ This project uses Effect 4 and Extension.js 4. Both changed a lot between major 
 
 A change is done when `pnpm check` passes. Fix lint findings in the code they point at, and ask before turning a rule off or editing `tools/oxlint/anti-slop`.
 
+<!-- boilerplate -->
+
+`create` starts a new extension from this repository. It edits copies of `package.json`, `src/manifest.json`, `extension.config.js`, `README.md` and `AGENTS.md`, so check `create/project.js` when you change one of those.
+
+<!-- /boilerplate -->
+
 ## Trying it in a browser
 
 The tests use a fake `chrome`. After changing the manifest, messaging, storage or the content script, also run the extension:
@@ -23,6 +29,8 @@ The tests use a fake `chrome`. After changing the manifest, messaging, storage o
 4. Inspect the web page with `pnpm exec extension eval "<expression>" --context page --url example.com`.
 5. For the popup, options page and content script, connect to the DevTools port. It is `cdpPort` in `dist/extension-js/chromium/ready.json`. The extension's CSP blocks `eval` in those contexts.
 6. Stop the background process.
+
+These steps use Chromium. When the manifest has `firefox:` keys, repeat steps 1 to 4 with `--browser=firefox` and `FIREFOX_BINARY`.
 
 ## Commits
 

@@ -1,0 +1,31 @@
+{
+  "name": "create-effect-extension",
+  "version": "0.1.0",
+  "description": "Start a browser extension with Extension.js, Effect, React and Oxc.",
+  "keywords": [
+    "browser-extension",
+    "chrome-extension",
+    "effect",
+    "extension-js",
+    "firefox-addon"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vblazenka/extensions-boilerplate-effect.git",
+    "directory": "create"
+  },
+  "bin": "./index.js",
+  "files": [
+    "*.js",
+    "template"
+  ],
+  "type": "module",
+  "scripts": {
+    "prepack": "node ./pack-template.js",
+    "postpack": "node ./pack-template.js --remove"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

@@ -59,7 +59,7 @@ const VisitCount = () => {
 
 export const Popup = () => (
   <main className="popup">
-    <h1>Chrome Extension Boilerplate</h1>
+    <h1>{chrome.runtime.getManifest()["name"]}</h1>
     <EnabledToggle />
     <VisitCount />
     <button type="button" onClick={() => void chrome.runtime.openOptionsPage()}>
