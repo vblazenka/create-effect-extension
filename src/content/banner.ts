@@ -17,7 +17,8 @@ export const makeBanner = Effect.acquireRelease(
     const host = document.createElement("div");
     // Lets Extension.js remove leftovers after a full reload in development.
     host.dataset["extensionRoot"] = "true";
-    const shadow = host.attachShadow({ mode: "open" });
+    // Closed, so the page cannot read the text or change it.
+    const shadow = host.attachShadow({ mode: "closed" });
     const style = document.createElement("style");
     style.textContent = styles;
     const text = document.createElement("p");

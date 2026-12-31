@@ -3,14 +3,11 @@ import { type RpcMessage, RpcServer } from "effect/rpc";
 
 import { BackgroundRpcs, contentScriptRpcs, RPC_PORT_NAME } from "@/shared/rpc/contract";
 
+/** What the server takes from a message. It drops the rest, such as headers a caller made up. */
 const RpcRequest = Schema.TaggedStruct("Request", {
   id: Schema.Union([Schema.String, Schema.Finite]),
   tag: Schema.String,
   payload: Schema.Json,
-  headers: Schema.Array(Schema.mutable(Schema.Tuple([Schema.String, Schema.String]))),
-  traceId: Schema.optionalKey(Schema.String),
-  spanId: Schema.optionalKey(Schema.String),
-  sampled: Schema.optionalKey(Schema.Boolean),
 });
 
 const parseRequest = Schema.decodeUnknownOption(RpcRequest);
@@ -102,7 +99,7 @@ const layerProtocolPort = ({ events, open }: RpcPorts) =>
 
         const handleEvent = PortEvent.$match({
           Disconnect: ({ clientId }) => Effect.asVoid(Queue.offer(disconnects, clientId)),
-          Request: ({ clientId, request }) => writeRequest(clientId, request),
+          Request: ({ clientId, request }) => writeRequest(clientId, { ...request, headers: [] }),
         });
 
         yield* Queue.take(events).pipe(
@@ -125,7 +122,7 @@ const layerProtocolPort = ({ events, open }: RpcPorts) =>
           initialMessage: Effect.succeedNone,
           supportsAck: false,
           supportsTransferables: false,
-          supportsSpanPropagation: true,
+          supportsSpanPropagation: false,
           supportsNotifications: false,
           codecFor: Schema.toCodecJson,
         };
