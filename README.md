@@ -21,11 +21,26 @@ The example extension shows a banner on `example.com`. The popup turns it on and
 ## Start an extension
 
 ```sh
-git clone https://github.com/vblazenka/extensions-boilerplate-effect.git
-node extensions-boilerplate-effect/create/index.js my-extension
+pnpm create effect-extension
 ```
 
-It asks for a name and which browsers you want, then writes a new project to `my-extension` that is set up for those. Run it with `--help` to see how to answer on the command line instead. The rest of this page applies inside that folder.
+It asks for a folder, a name and which browsers you want, then writes a new project that is set up for those. At the end it prints the commands that install and run the extension. The rest of this page applies inside that folder.
+
+To skip the questions, answer them on the command line:
+
+```sh
+pnpm create effect-extension my-extension --browsers chrome,firefox --yes
+```
+
+The first argument is the folder. These options are all optional:
+
+| Option            | What it sets                                                            | Default                |
+| ----------------- | ----------------------------------------------------------------------- | ---------------------- |
+| `--name`          | The name people see in the browser                                      | From the folder        |
+| `--browsers`      | `chrome`, `edge`, `firefox` and `safari`, separated by commas           | `chrome`               |
+| `--firefox-id`    | The Firefox add-on ID                                                   | `<folder>@example.com` |
+| `--safari-prefix` | The start of the Safari bundle ID, usually a domain of yours in reverse | `com.example`          |
+| `--yes`           | Uses the defaults for what you leave out, instead of asking             |                        |
 
 <!-- /boilerplate -->
 

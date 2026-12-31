@@ -23,10 +23,9 @@ The release workflow stops if the tag, the version and the changelog do not agre
 
 ## Publishing to npm
 
-Releases do not go to npm yet. npm needs the first version to be published by hand, so turning it on takes three steps:
+The release workflow does not publish to npm yet. Until it does, run `npm publish --tag latest` in `create` after each release. To turn it on:
 
-1. Run `npm publish --tag latest` in `create`.
-2. In the package's settings on npmjs.com, add a trusted publisher for this repository and the workflow `release.yml`, and allow it to run `npm publish`.
-3. Run `gh variable set PUBLISH_TO_NPM --body true`.
+1. In the package's settings on npmjs.com, add a trusted publisher for this repository and the workflow `release.yml`, and allow it to run `npm publish`.
+2. Run `gh variable set PUBLISH_TO_NPM --body true`.
 
 From then on, each release also goes to npm. It needs no token.
