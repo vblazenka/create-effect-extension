@@ -219,6 +219,17 @@ h3 {
   padding-block: 24px;
 }
 
+.footer p a {
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+
+.footer p a:hover {
+  color: var(--ink);
+  text-decoration-color: currentcolor;
+}
+
 .footer nav {
   flex-wrap: wrap;
   row-gap: 0;
