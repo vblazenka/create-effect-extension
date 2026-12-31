@@ -4,6 +4,8 @@ A version covers the start command and the project it writes.
 
 ## Unreleased
 
+## 1.0.0-beta.2 (2026-12-31)
+
 - The npm page explains what the boilerplate is for and links to the [website](https://vblazenka.github.io/create-effect-extension/).
 
 ## 1.0.0-beta.1 (2026-12-31)

@@ -1,6 +1,6 @@
 {
   "name": "create-effect-extension",
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0-beta.2",
   "description": "Start a browser extension that is built for coding agents and type-safe end to end, with Effect, React and strict TypeScript.",
   "keywords": [
     "browser-extension",
