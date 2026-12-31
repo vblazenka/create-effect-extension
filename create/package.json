@@ -1,7 +1,7 @@
 {
   "name": "create-effect-extension",
   "version": "1.0.0-beta.1",
-  "description": "Start a browser extension with Extension.js, Effect, React and Oxc.",
+  "description": "Start a browser extension that is built for coding agents and type-safe end to end, with Effect, React and strict TypeScript.",
   "keywords": [
     "browser-extension",
     "chrome-extension",
@@ -9,6 +9,7 @@
     "extension-js",
     "firefox-addon"
   ],
+  "homepage": "https://vblazenka.github.io/create-effect-extension/",
   "license": "MIT",
   "repository": {
     "type": "git",
