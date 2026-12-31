@@ -1,10 +1,18 @@
+<!-- boilerplate -->
+
+<img src="docs/logo.svg" width="96" alt="">
+
+<!-- /boilerplate -->
+
 # Browser Extension Boilerplate
 
 <!-- boilerplate -->
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A starting point for browser extensions, built with [Extension.js](https://extension.js.org), [Effect](https://effect.website), React and strict TypeScript. One project builds for Chrome, Edge, Firefox and Safari.
+A browser extension boilerplate that is built for coding agents and type-safe end to end. It tells your agent how to work and checks what it writes.
+
+It uses [Extension.js](https://extension.js.org), [Effect](https://effect.website), React and strict TypeScript. One project builds for Chrome, Edge, Firefox and Safari.
 
 <img src="docs/popup.png" width="312" alt="The example popup, with a switch for the banner, a visit count with a Reset button, and an Options button">
 
@@ -12,11 +20,13 @@ The example extension shows a banner on `example.com`. The popup turns it on and
 
 ## Features
 
-- **Reload on save** for every part of the extension, with no bundler to configure.
+- **Instructions for agents.** `AGENTS.md` says which docs to read, how to try a change in a real browser and when a change is done.
+- **One command to pass.** `pnpm check` builds the extension, then checks formatting, lint, types and tests.
 - **Typed calls to the background.** The popup, options page and content scripts share one contract, and errors keep their types across it. Content scripts can only make the calls you list.
 - **Checked storage.** Every stored value has a schema, and a settings change reaches open pages right away.
 - **Strict linting.** Oxlint runs with type information, the anti-slop rules and Effect's own rules. Oxfmt does the formatting.
 - **Fast tests** that run against an in-memory `chrome`, without a browser.
+- **Reload on save** for every part of the extension, with no bundler to configure.
 
 ## Start an extension
 
