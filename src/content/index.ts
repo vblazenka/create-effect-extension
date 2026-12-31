@@ -8,11 +8,11 @@ import { runLayer } from "@/shared/run-layer";
 import { SettingsStore } from "@/shared/settings";
 
 /**
- * Finishes once the extension was updated, reloaded, disabled or removed. Chrome
- * leaves the old script running in open pages, cut off from the extension.
+ * Finishes once the extension was updated, reloaded, disabled or removed. Browsers
+ * leave the old script running in open pages, cut off from the extension.
  *
- * It asks on a timer, because a port to the background would start the service
- * worker again each time Chrome stops it.
+ * It asks on a timer, because a port to the background would start the background
+ * again each time the browser stops it.
  */
 const extensionGone = Effect.sync(() => chrome.runtime?.id === undefined).pipe(
   Effect.repeat({ until: (gone) => gone, schedule: Schedule.spaced("5 seconds") }),

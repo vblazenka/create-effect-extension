@@ -35,8 +35,8 @@ const isAllowed = ({ sender }: chrome.runtime.Port, tag: string) =>
  * Starts listening for RPC ports and buffers what arrives until the server runs.
  * A port carries one request. Anything else on it closes the port.
  *
- * Call this at the top level of the background script. Chrome only wakes a
- * service worker for listeners that were added synchronously while it loaded.
+ * Call this at the top level of the background script. Browsers only wake the
+ * background for listeners that were added synchronously while it loaded.
  */
 export const listenForRpcPorts = (): RpcPorts => {
   const events = Effect.runSync(Queue.unbounded<PortEvent>());
@@ -44,7 +44,7 @@ export const listenForRpcPorts = (): RpcPorts => {
   let nextClientId = 0;
   let closed = false;
 
-  // Chrome does not fire `onDisconnect` on the side that disconnects, so both paths end here.
+  // Browsers do not fire `onDisconnect` on the side that disconnects, so both paths end here.
   const forget = (clientId: number) => {
     if (open.delete(clientId)) Queue.offerUnsafe(events, PortEvent.Disconnect({ clientId }));
   };

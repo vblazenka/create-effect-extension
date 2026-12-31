@@ -5,7 +5,7 @@ import { makeStoredValue } from "@/shared/stored-value";
 
 /**
  * Counts pages the content script ran on. The count lives in storage because
- * Chrome stops an idle service worker and drops everything it held in memory.
+ * browsers stop an idle background and drop everything it held in memory.
  */
 export class Visits extends Context.Service<
   Visits,

@@ -11,7 +11,7 @@ const connectionError = (message: string, cause?: unknown) =>
 /**
  * Sends one request over its own port and forwards the responses until it exits.
  *
- * One port per request keeps failures separate: if the service worker dies, only
+ * One port per request keeps failures separate: if the background stops, only
  * the calls it was serving fail, and the next call starts it again. Interrupting
  * the call closes the port, which interrupts the handler in the background.
  */

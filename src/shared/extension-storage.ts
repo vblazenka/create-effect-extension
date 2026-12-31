@@ -4,7 +4,7 @@ import { Context, Effect, Layer, Queue, Schema, Stream } from "effect";
  * - `local` is for the background and the extension pages. The background closes it
  *   to content scripts when it starts, except in Firefox, which cannot do that.
  * - `sync` is open to content scripts, which can read and write all of it, and it
- *   follows the user's Chrome profile. Keep secrets out of it.
+ *   follows the user's browser profile. Keep secrets out of it.
  */
 export type StorageArea = "local" | "sync";
 
