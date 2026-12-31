@@ -1,0 +1,62 @@
+:root {
+  color-scheme: light dark;
+  font:
+    14px/1.5 system-ui,
+    sans-serif;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 16px;
+}
+
+label,
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+form {
+  display: grid;
+  gap: 12px;
+}
+
+input[type="text"] {
+  flex: 1;
+  padding: 6px 8px;
+  font: inherit;
+}
+
+button {
+  padding: 4px 12px;
+  font: inherit;
+}
+
+p {
+  margin: 0;
+}
+
+.error {
+  color: light-dark(#b91c1c, #fca5a5);
+}
+
+.popup {
+  width: 280px;
+}
+
+.options {
+  max-width: 480px;
+  margin: 0 auto;
+}

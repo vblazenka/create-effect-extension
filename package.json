@@ -1,0 +1,44 @@
+{
+  "name": "chrome-extensions-boilerplate",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Chrome extension boilerplate with Extension.js, Effect, React and Oxc tooling.",
+  "type": "module",
+  "scripts": {
+    "dev": "extension dev",
+    "build": "extension build --browser=chrome",
+    "zip": "extension build --browser=chrome --zip",
+    "preview": "extension preview",
+    "typecheck": "effect-tsgo tsc --noEmit",
+    "lint": "effect-tsgo oxlint",
+    "lint:fix": "effect-tsgo oxlint --fix",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "pnpm build && pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
+  },
+  "dependencies": {
+    "@effect/atom-react": "4.2.3",
+    "effect": "4.2.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@effect/tsgo": "0.81.1",
+    "@effect/vitest": "4.2.3",
+    "@oxlint/plugins": "1.100.0",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "extension": "4.6.0",
+    "oxfmt": "0.85.0",
+    "oxlint": "1.100.0",
+    "oxlint-tsgolint": "7.1.2000",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "packageManager": "pnpm@12.11.2"
+}

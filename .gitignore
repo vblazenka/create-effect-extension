@@ -1,0 +1,12 @@
+node_modules
+dist
+coverage
+.extension-js
+.DS_Store
+*.log
+
+.env*
+!.env.example
+
+# Extension.js generated types
+extension-env.d.ts
