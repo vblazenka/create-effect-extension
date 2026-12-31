@@ -8,6 +8,7 @@
 
 <p><strong>A browser extension boilerplate that is built for coding agents and type-safe end to end.</strong><br>It tells your agent how to work and checks what it writes.</p>
 
+[![Website](https://img.shields.io/badge/website-Effect_Extension-2563eb)](https://vblazenka.github.io/create-effect-extension/)
 [![CI](https://img.shields.io/github/actions/workflow/status/vblazenka/create-effect-extension/ci.yml?branch=main&label=CI&logo=github)](https://github.com/vblazenka/create-effect-extension/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/badge/npm-create--effect--extension-2563eb?logo=npm)](https://www.npmjs.com/package/create-effect-extension)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2563eb)](LICENSE)
