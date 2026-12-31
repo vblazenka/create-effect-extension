@@ -19,13 +19,6 @@ The version is in `create/package.json`. The one in the main `package.json` is w
 3. Commit both to `main` and wait for CI to pass.
 4. Push the tag: `git tag v1.0.0-beta.2 && git push origin v1.0.0-beta.2`.
 
-The release workflow stops if the tag, the version and the changelog do not agree. Otherwise it runs the checks and makes a GitHub release with the notes from the changelog and the packed command.
+The release workflow stops if the tag, the version and the changelog do not agree. Otherwise it runs the checks, makes a GitHub release with the notes from the changelog, and publishes `create-effect-extension` to npm. A version cannot be used on npm twice, so fix a bad release with a new version.
 
-## Publishing to npm
-
-The release workflow does not publish to npm yet. Until it does, run `npm publish --tag latest` in `create` after each release. To turn it on:
-
-1. In the package's settings on npmjs.com, add a trusted publisher for this repository and the workflow `release.yml`, and allow it to run `npm publish`.
-2. Run `gh variable set PUBLISH_TO_NPM --body true`.
-
-From then on, each release also goes to npm. It needs no token.
+npm needs no token for this, because the package trusts `release.yml` in this repository. If you rename that file, change the trusted publisher in the package's settings on npmjs.com too. To make releases without npm, run `gh variable set PUBLISH_TO_NPM --body false`.
