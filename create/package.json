@@ -15,7 +15,9 @@
     "url": "git+https://github.com/vblazenka/extensions-boilerplate-effect.git",
     "directory": "create"
   },
-  "bin": "./index.js",
+  "bin": {
+    "create-effect-extension": "index.js"
+  },
   "files": [
     "*.js",
     "template"
