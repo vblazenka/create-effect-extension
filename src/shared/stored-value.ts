@@ -1,20 +1,23 @@
 import { Effect, Schema, Semaphore, Stream } from "effect";
 
-import { ExtensionStorage, StorageError } from "@/shared/extension-storage";
+import { ExtensionStorage, type StorageArea, StorageError } from "@/shared/extension-storage";
 
 /**
  * A schema-checked value in extension storage.
  *
- * `initial` is used until something is written. A stored value that no longer
- * matches the schema fails with a `StorageError` and is left as it is. When you
- * add a field, give it a default with `Schema.withDecodingDefaultKey`.
+ * `initial` is used until something is written. When you add a field, give it a
+ * default with `Schema.withDecodingDefaultKey`, or older stored values stop decoding.
+ *
+ * Call `update` and `set` from the background only. Their lock covers one context,
+ * so two contexts that write the same value can undo each other's changes.
  */
 export const makeStoredValue = Effect.fnUntraced(function* <A, I>(options: {
+  readonly area: StorageArea;
   readonly key: string;
   readonly schema: Schema.Codec<A, I>;
   readonly initial: A;
 }) {
-  const { key, initial } = options;
+  const { area, key, initial } = options;
   const storage = yield* ExtensionStorage;
   const codec = Schema.toCodecJson(options.schema);
   const lock = yield* Semaphore.make(1);
@@ -27,20 +30,27 @@ export const makeStoredValue = Effect.fnUntraced(function* <A, I>(options: {
       ? Effect.succeed(initial)
       : Schema.decodeEffect(codec)(raw).pipe(failAs("decode"));
 
-  const get = storage.get(key).pipe(Effect.flatMap(decode));
+  const get = storage.get(area, key).pipe(Effect.flatMap(decode));
 
-  const set = (value: A) =>
+  const write = (value: A) =>
     Schema.encodeEffect(codec)(value).pipe(
       failAs("write"),
-      Effect.flatMap((encoded) => storage.set(key, encoded)),
+      Effect.flatMap((encoded) => storage.set(area, key, encoded)),
     );
 
   return {
     get,
-    set,
-    /** Read-modify-write. Atomic within one context, so do shared updates in the background. */
-    update: (f: (value: A) => A) =>
-      get.pipe(Effect.map(f), Effect.tap(set), (effect) => lock.withPermit(effect)),
-    changes: storage.watch(key).pipe(Stream.mapEffect(decode), Stream.changes),
+    /** Replaces the stored value, also one that no longer matches the schema. */
+    set: (value: A) => lock.withPermit(write(value)),
+    /** Read-modify-write. Fails, and writes nothing, if the stored value does not match the schema. */
+    update: (f: (value: A) => A) => lock.withPermit(get.pipe(Effect.map(f), Effect.tap(write))),
+    /**
+     * The current value, then every change. A value that does not match the schema
+     * is a failed `Result`, so the stream goes on and picks up a later repair.
+     */
+    changes: storage.watch(area, key).pipe(
+      Stream.mapEffect((raw) => Effect.result(decode(raw))),
+      Stream.changes,
+    ),
   };
 });

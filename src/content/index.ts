@@ -1,4 +1,4 @@
-import { Effect, Layer, Stream } from "effect";
+import { Effect, Layer, Result, Schedule, Stream } from "effect";
 import { RpcClient } from "effect/rpc";
 
 import { makeBanner } from "@/content/banner";
@@ -7,21 +7,39 @@ import { BackgroundRpcs } from "@/shared/rpc/contract";
 import { runLayer } from "@/shared/run-layer";
 import { SettingsStore } from "@/shared/settings";
 
+/**
+ * Finishes once the extension was updated, reloaded, disabled or removed. Chrome
+ * leaves the old script running in open pages, cut off from the extension.
+ *
+ * It asks on a timer, because a port to the background would start the service
+ * worker again each time Chrome stops it.
+ */
+const extensionGone = Effect.sync(() => chrome.runtime?.id === undefined).pipe(
+  Effect.repeat({ until: (gone) => gone, schedule: Schedule.spaced("5 seconds") }),
+);
+
+const content = Effect.gen(function* () {
+  const settings = yield* SettingsStore;
+  const background = yield* RpcClient.make(BackgroundRpcs);
+  const banner = yield* makeBanner;
+
+  yield* background.RecordVisit().pipe(
+    Effect.catchCause((cause) => Effect.logWarning("Could not record the visit", cause)),
+    Effect.forkScoped,
+  );
+
+  yield* Stream.runForEach(
+    settings.changes,
+    Result.match({
+      onSuccess: ({ enabled, greeting }) => (enabled ? banner.show(greeting) : banner.hide),
+      onFailure: (error) =>
+        Effect.andThen(Effect.logWarning("Could not read the settings", error), banner.hide),
+    }),
+  );
+});
+
 const layerContent = Layer.effectDiscard(
-  Effect.gen(function* () {
-    const settings = yield* SettingsStore;
-    const background = yield* RpcClient.make(BackgroundRpcs);
-    const banner = yield* makeBanner;
-
-    yield* background.RecordVisit().pipe(
-      Effect.catch((error) => Effect.logWarning("Could not record the visit", error)),
-      Effect.forkScoped,
-    );
-
-    yield* Stream.runForEach(settings.changes, ({ enabled, greeting }) =>
-      enabled ? banner.show(greeting) : banner.hide,
-    );
-  }),
+  content.pipe(Effect.raceFirst(extensionGone), Effect.scoped),
 ).pipe(Layer.provide([SettingsStore.layer, layerProtocolPort]));
 
 /**

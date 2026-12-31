@@ -19,7 +19,7 @@ The tests use a fake `chrome`. After changing the manifest, messaging, storage o
 
 1. Start `EXTENSION_HEADLESS=1 pnpm exec extension dev --allow-control --allow-eval` in the background. If it reports that no browser is installed, set `CHROMIUM_BINARY` to an installed Chromium browser's binary.
 2. Wait until it is ready: `pnpm exec extension dev --wait --output json`.
-3. Read errors with `pnpm exec extension logs --level=warn`, and stored values with `pnpm exec extension storage get`.
+3. Read errors with `pnpm exec extension logs --level=warn`, and stored values with `pnpm exec extension storage get --area local` or `--area sync`.
 4. Inspect the web page with `pnpm exec extension eval "<expression>" --context page --url example.com`.
 5. For the popup, options page and content script, connect to the DevTools port. It is `cdpPort` in `dist/extension-js/chromium/ready.json`. The extension's CSP blocks `eval` in those contexts.
 6. Stop the background process.

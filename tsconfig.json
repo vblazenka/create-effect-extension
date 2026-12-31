@@ -6,6 +6,8 @@
     "moduleResolution": "bundler",
     "moduleDetection": "force",
     "lib": ["dom", "dom.iterable", "esnext"],
+    // The same types as the generated extension-env.d.ts, which a fresh clone does not have.
+    "types": ["extension/types", "extension/types/polyfill"],
     "jsx": "react-jsx",
     "noEmit": true,
     "skipLibCheck": true,
@@ -37,6 +39,6 @@
       }
     ]
   },
-  "include": ["src", "tests", "vitest.config.ts", "extension-env.d.ts"],
+  "include": ["src", "tests", "vitest.config.ts"],
   "exclude": ["node_modules", "dist"]
 }

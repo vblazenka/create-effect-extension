@@ -18,7 +18,12 @@ export class Visits extends Context.Service<
   static readonly layerNoDeps = Layer.effect(
     Visits,
     Effect.gen(function* () {
-      const stored = yield* makeStoredValue({ key: "visits", schema: Schema.Int, initial: 0 });
+      const stored = yield* makeStoredValue({
+        area: "local",
+        key: "visits",
+        schema: Schema.Int,
+        initial: 0,
+      });
 
       return Visits.of({
         count: stored.get,

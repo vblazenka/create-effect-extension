@@ -16,11 +16,7 @@ const RpcRequest = Schema.TaggedStruct("Request", {
 const parseRequest = Schema.decodeUnknownOption(RpcRequest);
 
 type PortEvent = Data.TaggedEnum<{
-  Message: {
-    readonly port: chrome.runtime.Port;
-    readonly clientId: number;
-    readonly request: Option.Option<typeof RpcRequest.Type>;
-  };
+  Request: { readonly clientId: number; readonly request: typeof RpcRequest.Type };
   Disconnect: { readonly clientId: number };
 }>;
 
@@ -28,11 +24,19 @@ const PortEvent = Data.taggedEnum<PortEvent>();
 
 export interface RpcPorts {
   readonly events: Queue.Queue<PortEvent>;
-  readonly open: Map<number, chrome.runtime.Port>;
+  readonly open: ReadonlyMap<number, chrome.runtime.Port>;
+  /** Disconnects every caller, now and from here on. For when the server stopped. */
+  readonly close: () => void;
 }
+
+const isAllowed = ({ sender }: chrome.runtime.Port, tag: string) =>
+  sender?.url?.startsWith(chrome.runtime.getURL("")) === true
+    ? BackgroundRpcs.requests.has(tag)
+    : contentScriptRpcs.has(tag);
 
 /**
  * Starts listening for RPC ports and buffers what arrives until the server runs.
+ * A port carries one request. Anything else on it closes the port.
  *
  * Call this at the top level of the background script. Chrome only wakes a
  * service worker for listeners that were added synchronously while it loaded.
@@ -41,39 +45,53 @@ export const listenForRpcPorts = (): RpcPorts => {
   const events = Effect.runSync(Queue.unbounded<PortEvent>());
   const open = new Map<number, chrome.runtime.Port>();
   let nextClientId = 0;
+  let closed = false;
+
+  // Chrome does not fire `onDisconnect` on the side that disconnects, so both paths end here.
+  const forget = (clientId: number) => {
+    if (open.delete(clientId)) Queue.offerUnsafe(events, PortEvent.Disconnect({ clientId }));
+  };
 
   chrome.runtime.onConnect.addListener((port) => {
     if (port.name !== RPC_PORT_NAME) return;
 
+    if (closed) {
+      port.disconnect();
+
+      return;
+    }
+
     const clientId = nextClientId++;
+    let requested = false;
     open.set(clientId, port);
+    port.onDisconnect.addListener(() => forget(clientId));
     port.onMessage.addListener((message) => {
       const request = parseRequest(message);
-      Queue.offerUnsafe(events, PortEvent.Message({ port, clientId, request }));
-    });
-    port.onDisconnect.addListener(() => {
-      open.delete(clientId);
-      Queue.offerUnsafe(events, PortEvent.Disconnect({ clientId }));
+
+      if (requested || Option.isNone(request) || !isAllowed(port, request.value.tag)) {
+        console.warn("Rejected an RPC request from", port.sender?.url);
+        port.disconnect();
+        forget(clientId);
+
+        return;
+      }
+
+      requested = true;
+      Queue.offerUnsafe(events, PortEvent.Request({ clientId, request: request.value }));
     });
   });
 
-  return { events, open };
+  return {
+    events,
+    open,
+    close: () => {
+      closed = true;
+
+      for (const port of open.values()) port.disconnect();
+      open.clear();
+    },
+  };
 };
-
-const isAllowed = ({ sender }: chrome.runtime.Port, tag: string) =>
-  sender?.url?.startsWith(chrome.runtime.getURL("")) === true
-    ? BackgroundRpcs.requests.has(tag)
-    : contentScriptRpcs.has(tag);
-
-const reject = (open: RpcPorts["open"], port: chrome.runtime.Port, clientId: number) =>
-  Effect.logWarning("Rejected an RPC request from", port.sender?.url).pipe(
-    Effect.andThen(
-      Effect.sync(() => {
-        open.delete(clientId);
-        port.disconnect();
-      }),
-    ),
-  );
 
 const layerProtocolPort = ({ events, open }: RpcPorts) =>
   Layer.effect(
@@ -84,14 +102,16 @@ const layerProtocolPort = ({ events, open }: RpcPorts) =>
 
         const handleEvent = PortEvent.$match({
           Disconnect: ({ clientId }) => Effect.asVoid(Queue.offer(disconnects, clientId)),
-          Message: ({ port, clientId, request }) =>
-            Option.isSome(request) && isAllowed(port, request.value.tag)
-              ? writeRequest(clientId, request.value)
-              : reject(open, port, clientId),
+          Request: ({ clientId, request }) => writeRequest(clientId, request),
         });
 
         yield* Queue.take(events).pipe(
-          Effect.flatMap(handleEvent),
+          Effect.flatMap((event) =>
+            // One bad event must not end the loop, because it serves every caller.
+            Effect.catchCause(handleEvent(event), (cause) =>
+              Effect.logError("Could not handle an RPC event", cause),
+            ),
+          ),
           Effect.forever,
           Effect.forkScoped,
         );
@@ -115,4 +135,7 @@ const layerProtocolPort = ({ events, open }: RpcPorts) =>
 
 /** Serves `BackgroundRpcs` on the given ports. Needs a layer with the handlers. */
 export const layerRpcServer = (ports: RpcPorts) =>
-  RpcServer.layer(BackgroundRpcs).pipe(Layer.provide(layerProtocolPort(ports)));
+  // By default a handler that dies fails every pending call of its caller, not just its own.
+  RpcServer.layer(BackgroundRpcs, { disableFatalDefects: true }).pipe(
+    Layer.provide(layerProtocolPort(ports)),
+  );

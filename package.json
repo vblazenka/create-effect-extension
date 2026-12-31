@@ -13,7 +13,7 @@
     "dev": "extension dev",
     "build": "extension build --browser=chrome",
     "zip": "extension build --browser=chrome --zip",
-    "preview": "extension preview",
+    "preview": "extension preview --output-path dist/chrome",
     "typecheck": "effect-tsgo tsc --noEmit",
     "lint": "effect-tsgo oxlint",
     "lint:fix": "effect-tsgo oxlint --fix",

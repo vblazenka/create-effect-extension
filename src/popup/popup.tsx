@@ -1,7 +1,9 @@
-import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useAtom, useAtomValue } from "@effect/atom-react";
 import { AsyncResult } from "effect/reactivity";
 
+import { Alert } from "@/ui/alert";
 import { patchSettingsAtom, resetVisitsAtom, settingsAtom, visitsAtom } from "@/ui/atoms";
+import { SettingsUnavailable } from "@/ui/settings-unavailable";
 
 const EnabledToggle = () => {
   const settings = useAtomValue(settingsAtom);
@@ -17,38 +19,42 @@ const EnabledToggle = () => {
             <input
               type="checkbox"
               checked={enabled}
-              onChange={(event) => patchSettings({ enabled: event.target.checked })}
+              onChange={(event) => patchSettings({ payload: { enabled: event.target.checked } })}
             />
           </label>
         ))
-        .onFailure(() => <p className="error">Could not load the settings.</p>)
+        .onFailure(() => <SettingsUnavailable />)
         .render()}
-      {AsyncResult.isFailure(saved) && <p className="error">Could not save the settings.</p>}
+      {AsyncResult.isFailure(saved) && <Alert>Could not save the settings.</Alert>}
     </>
   );
 };
 
 const VisitCount = () => {
   const visits = useAtomValue(visitsAtom);
-  const resetVisits = useAtomSet(resetVisitsAtom);
+  const [reset, resetVisits] = useAtom(resetVisitsAtom);
 
-  return AsyncResult.builder(visits)
-    .onInitial(() => <p>Loading…</p>)
-    .onSuccess((count) => (
+  return (
+    <>
       <div className="row">
-        <span>Pages visited: {count}</span>
+        {AsyncResult.builder(visits)
+          .onInitial(() => <p>Loading…</p>)
+          .onSuccess((count) => <span>Pages visited: {count}</span>)
+          .onErrorTag("StorageError", () => <Alert>Could not read the visit count.</Alert>)
+          .onErrorTag("RpcClientError", () => <Alert>Could not reach the background.</Alert>)
+          .onFailure(() => <Alert>Something went wrong.</Alert>)
+          .render()}
         <button
           type="button"
+          disabled={reset.waiting}
           onClick={() => resetVisits({ payload: undefined, reactivityKeys: ["visits"] })}
         >
           Reset
         </button>
       </div>
-    ))
-    .onErrorTag("StorageError", () => <p className="error">Could not read the visit count.</p>)
-    .onErrorTag("RpcClientError", () => <p className="error">Could not reach the background.</p>)
-    .onFailure(() => <p className="error">Something went wrong.</p>)
-    .render();
+      {AsyncResult.isFailure(reset) && <Alert>Could not reset the visit count.</Alert>}
+    </>
+  );
 };
 
 export const Popup = () => (

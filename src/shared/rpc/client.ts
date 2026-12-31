@@ -24,27 +24,31 @@ const exchange = Effect.fnUntraced(function* (
     RpcClientError.RpcClientError
   >();
 
-  yield* Effect.acquireRelease(
+  const port = yield* Effect.acquireRelease(
     Effect.try({
       try: () => {
-        const port = chrome.runtime.connect(undefined, { name: RPC_PORT_NAME });
-        port.onMessage.addListener((response: RpcMessage.FromServerEncoded) => {
+        const connected = chrome.runtime.connect(undefined, { name: RPC_PORT_NAME });
+        connected.onMessage.addListener((response: RpcMessage.FromServerEncoded) => {
           Queue.offerUnsafe(inbox, response);
         });
-        port.onDisconnect.addListener(() => {
+        connected.onDisconnect.addListener(() => {
           const reason =
             chrome.runtime.lastError?.message ?? "The background closed the connection";
 
           Queue.failCauseUnsafe(inbox, Cause.fail(connectionError(reason)));
         });
-        port.postMessage(request);
 
-        return port;
+        return connected;
       },
       catch: (cause) => connectionError("Could not reach the background", cause),
     }),
-    (port) => Effect.sync(() => port.disconnect()),
+    (connected) => Effect.sync(() => connected.disconnect()),
   );
+
+  yield* Effect.try({
+    try: () => port.postMessage(request),
+    catch: (cause) => connectionError("Could not send the request", cause),
+  });
 
   let done = false;
 

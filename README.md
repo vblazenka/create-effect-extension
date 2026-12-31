@@ -37,16 +37,17 @@ Extension.js collects anonymous usage data. To turn that off, run `pnpm exec ext
 
 ## Commands
 
-| Command          | What it does                                                              |
-| ---------------- | ------------------------------------------------------------------------- |
-| `pnpm dev`       | Runs the extension and reloads on save                                    |
-| `pnpm build`     | Writes a production build to `dist/chrome`                                |
-| `pnpm zip`       | Builds and writes a ZIP file for the Chrome Web Store                     |
-| `pnpm check`     | Builds, then checks formatting, lint, types and tests                     |
-| `pnpm test`      | Runs the tests                                                            |
-| `pnpm lint:fix`  | Fixes what Oxlint can fix                                                 |
-| `pnpm format`    | Formats everything                                                        |
-| `pnpm typecheck` | Checks types. In a fresh clone, run `pnpm build` first to generate types. |
+| Command          | What it does                                          |
+| ---------------- | ----------------------------------------------------- |
+| `pnpm dev`       | Runs the extension and reloads on save                |
+| `pnpm build`     | Writes a production build to `dist/chrome`            |
+| `pnpm zip`       | Builds and writes a ZIP file for the Chrome Web Store |
+| `pnpm preview`   | Opens the production build in a browser               |
+| `pnpm check`     | Builds, then checks formatting, lint, types and tests |
+| `pnpm test`      | Runs the tests                                        |
+| `pnpm lint:fix`  | Fixes what Oxlint can fix                             |
+| `pnpm format`    | Formats everything                                    |
+| `pnpm typecheck` | Checks types                                          |
 
 ## Make it your own
 
@@ -59,21 +60,27 @@ Extension.js collects anonymous usage data. To turn that off, run `pnpm exec ext
 
 ## Layout
 
-| Path             | What is in it                                                         |
-| ---------------- | --------------------------------------------------------------------- |
-| `src/background` | Service worker: the handlers for background calls                     |
-| `src/content`    | Content script. Plain DOM, without React, to keep injected code small |
-| `src/popup`      | Popup page                                                            |
-| `src/options`    | Options page                                                          |
-| `src/ui`         | Atoms and styles that the React pages share                           |
-| `src/shared`     | Storage, settings and the RPC layer                                   |
-| `tests`          | Vitest tests that run against an in-memory `chrome`                   |
+| Path             | What is in it                                                                  |
+| ---------------- | ------------------------------------------------------------------------------ |
+| `src/background` | Service worker: the handlers for background calls                              |
+| `src/content`    | Content script. Plain DOM, without React. Effect already makes it about 190 KB |
+| `src/popup`      | Popup page                                                                     |
+| `src/options`    | Options page                                                                   |
+| `src/ui`         | Atoms, components and styles that the React pages share                        |
+| `src/shared`     | Storage, settings and the RPC layer                                            |
+| `tests`          | Vitest tests that run against an in-memory `chrome`                            |
 
 ## How to add things
 
-**A background call.** Add an `Rpc.make` to `src/shared/rpc/contract.ts`, then its handler to `src/background/handlers.ts`. A missing handler is a type error. Content scripts can only make the calls listed in `contentScriptRpcs`.
+**A background call.** Add an `Rpc.make` to `src/shared/rpc/contract.ts`, then its handler to `src/background/handlers.ts`. A missing handler is a type error.
 
-**A stored value.** Use `makeStoredValue` with a key, a schema and an initial value, as in `src/shared/settings.ts`. When you add a field to a schema that is already in use, give it a default with `Schema.withDecodingDefaultKey`, or older stored values stop decoding.
+Content scripts can only make the calls listed in `contentScriptRpcs`. They run inside web pages, so add a call there only if you would let a hostile page make it.
+
+**A stored value.** Use `makeStoredValue` with an area, a key, a schema and an initial value, as in `src/shared/settings.ts`.
+
+- Put it in `local` unless a content script has to read it. Content scripts can read and change everything in `sync`, so keep secrets out of it.
+- Write it only in the background, behind a call. Two pages that write the same value can undo each other's changes.
+- When you add a field to a schema that is already in use, give it a default with `Schema.withDecodingDefaultKey`, or older stored values stop decoding.
 
 **A Chrome event listener.** Add it at the top level of `src/background/index.ts`, before any Effect runs. Chrome only wakes the service worker for listeners added while the script loads.
 

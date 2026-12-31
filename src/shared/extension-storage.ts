@@ -1,5 +1,13 @@
 import { Context, Effect, Layer, Queue, Schema, Stream } from "effect";
 
+/**
+ * - `local` is for the background and the extension pages. The background closes it
+ *   to content scripts when it starts, except in Firefox, which cannot do that.
+ * - `sync` is open to content scripts, which can read and write all of it, and it
+ *   follows the user's Chrome profile. Keep secrets out of it.
+ */
+export type StorageArea = "local" | "sync";
+
 export class StorageError extends Schema.TaggedError<
   StorageError,
   { readonly brand: unique symbol }
@@ -9,48 +17,57 @@ export class StorageError extends Schema.TaggedError<
   cause: Schema.Defect(),
 }) {}
 
-const get = (key: string): Effect.Effect<Schema.Json | undefined, StorageError> =>
+const get = (
+  area: StorageArea,
+  key: string,
+): Effect.Effect<Schema.Json | undefined, StorageError> =>
   Effect.tryPromise({
-    try: () => chrome.storage.local.get(key),
+    try: () => chrome.storage[area].get(key),
     catch: (cause) => new StorageError({ key, operation: "read", cause }),
   }).pipe(Effect.map((items) => items[key]));
 
-/** Raw access to `chrome.storage.local`. It holds JSON, so use `makeStoredValue` for typed values. */
+/** Raw access to `chrome.storage`. It holds JSON, so use `makeStoredValue` for typed values. */
 export class ExtensionStorage extends Context.Service<
   ExtensionStorage,
   {
     /** The stored value, or `undefined` when the key was never written. */
-    get(key: string): Effect.Effect<Schema.Json | undefined, StorageError>;
-    set(key: string, value: Schema.Json): Effect.Effect<void, StorageError>;
+    get(area: StorageArea, key: string): Effect.Effect<Schema.Json | undefined, StorageError>;
+    set(area: StorageArea, key: string, value: Schema.Json): Effect.Effect<void, StorageError>;
     /** Emits the current value, then every change made from any extension context. */
-    watch(key: string): Stream.Stream<Schema.Json | undefined, StorageError>;
+    watch(area: StorageArea, key: string): Stream.Stream<Schema.Json | undefined, StorageError>;
   }
 >()("extension/shared/ExtensionStorage") {
   static readonly layer = Layer.sync(ExtensionStorage, () =>
     ExtensionStorage.of({
       get,
-      set: (key, value) =>
+      set: (area, key, value) =>
         Effect.tryPromise({
-          try: () => chrome.storage.local.set({ [key]: value }),
+          try: () => chrome.storage[area].set({ [key]: value }),
           catch: (cause) => new StorageError({ key, operation: "write", cause }),
         }),
-      watch: (key) =>
+      watch: (area, key) =>
         Stream.callback<Schema.Json | undefined, StorageError>((queue) =>
           Effect.gen(function* () {
+            const { onChanged } = chrome.storage[area];
+            let changed = false;
+
             const listener = (changes: Record<string, chrome.storage.StorageChange>) => {
               const change = changes[key];
 
-              if (change !== undefined) Queue.offerUnsafe(queue, change.newValue);
+              if (change === undefined) return;
+              changed = true;
+              Queue.offerUnsafe(queue, change.newValue);
             };
 
             // Subscribe before reading, so a change made in between is not lost.
             yield* Effect.acquireRelease(
-              Effect.sync(() => chrome.storage.local.onChanged.addListener(listener)),
-              () => Effect.sync(() => chrome.storage.local.onChanged.removeListener(listener)),
+              Effect.sync(() => onChanged.addListener(listener)),
+              () => Effect.sync(() => onChanged.removeListener(listener)),
             );
-            yield* get(key).pipe(
+            yield* get(area, key).pipe(
               Effect.matchCause({
-                onSuccess: (value) => Queue.offerUnsafe(queue, value),
+                // A change that arrived during the read is newer than what was read.
+                onSuccess: (value) => changed || Queue.offerUnsafe(queue, value),
                 onFailure: (cause) => Queue.failCauseUnsafe(queue, cause),
               }),
             );
